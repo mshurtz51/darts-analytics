@@ -20,8 +20,7 @@
   <main class="page-shell">
     <section class="intro">
       <p class="eyebrow">MANUAL DATA COLLECTION</p>
-      <h1>Record a visit</h1>
-      <p>Log what each dart hit. No board coordinates or account login required.</p>
+      <h1>Record a round</h1>
     </section>
 
     <section class="panel setup-panel" aria-labelledby="players-title">
@@ -33,28 +32,39 @@
         </div>
       </div>
 
-      <form id="player-form" class="player-form">
-        <label>
-          Display name
-          <input id="display-name" name="display-name" maxlength="80" autocomplete="name" required>
-        </label>
-        <label>
-          Username
-          <input id="username" name="username" maxlength="32" autocomplete="off"
-                 aria-describedby="username-help" required>
-          <span id="username-help" class="field-help">Letters, numbers, underscores, and hyphens.</span>
-        </label>
-        <button class="button button-secondary add-player-button" type="submit">Add player</button>
-      </form>
-
+      <div class="existing-player-row">
+        <label for="saved-player">Choose an existing player</label>
+        <select id="saved-player">
+          <option value="">No saved players in this browser</option>
+        </select>
+        <button id="add-existing-player" class="button button-secondary" type="button" disabled>Add to game</button>
+      </div>
       <p id="player-message" class="status-message" role="status" aria-live="polite"></p>
+
+      <details id="add-player-details" class="add-player-details">
+        <summary>Add a new player</summary>
+        <form id="player-form" class="player-form">
+          <label>
+            Display name
+            <input id="display-name" name="display-name" maxlength="80" autocomplete="name" required>
+          </label>
+          <label>
+            Username
+            <input id="username" name="username" maxlength="32" autocomplete="off"
+                   aria-describedby="username-help" required>
+            <span id="username-help" class="field-help">1–32 lowercase letters, numbers, underscores, or hyphens.</span>
+          </label>
+          <button class="button button-secondary add-player-button" type="submit">Save player and add to game</button>
+        </form>
+        <p class="field-help">Saved in this browser only; this list is not synced to other devices yet.</p>
+      </details>
 
       <div class="player-select-row">
         <label for="active-player">Throwing for</label>
         <select id="active-player" disabled>
           <option value="">Add a player to begin</option>
         </select>
-        <span id="player-count" class="muted">0 players</span>
+        <span id="player-count" class="muted">0 players in game</span>
       </div>
     </section>
 
@@ -67,11 +77,9 @@
         </div>
       </div>
 
-      <div class="format-switch" role="tablist" aria-label="Game format">
-        <button id="x01-tab" class="format-tab is-active" type="button" role="tab"
-                aria-selected="true" aria-controls="x01-settings">01 game</button>
-        <button id="cricket-tab" class="format-tab" type="button" role="tab"
-                aria-selected="false" aria-controls="cricket-settings">Cricket</button>
+      <div class="format-switch" role="group" aria-label="Game format">
+        <button id="x01-tab" class="format-tab is-active" type="button" aria-pressed="true">01 game</button>
+        <button id="cricket-tab" class="format-tab" type="button" aria-pressed="false">Cricket</button>
       </div>
 
       <div class="settings-grid">
@@ -82,11 +90,32 @@
             <option value="competitive">Competitive</option>
           </select>
         </label>
-        <fieldset id="x01-settings" class="rules-fieldset" role="tabpanel" aria-labelledby="x01-tab">
+        <div class="location-control">
+          <label for="location-name">Location for this game</label>
+          <select id="location-name">
+            <option value="">No location selected</option>
+          </select>
+          <details id="add-location-details" class="add-location-details">
+            <summary>Add a location</summary>
+            <form id="location-form" class="location-form">
+              <label for="new-location-name">New location name</label>
+              <div class="location-form-row">
+                <input id="new-location-name" maxlength="120" placeholder="Venue name" required>
+                <button class="button button-secondary" type="submit">Save location</button>
+              </div>
+            </form>
+          </details>
+          <p id="location-message" class="status-message" role="status" aria-live="polite"></p>
+        </div>
+        <fieldset id="x01-settings" class="rules-fieldset">
           <legend>01 rules</legend>
           <label>
             Starting score
-            <input id="starting-score" type="number" min="2" max="9999" value="501" inputmode="numeric">
+            <select id="starting-score">
+              <option value="301">301</option>
+              <option value="501" selected>501</option>
+              <option value="701">701</option>
+            </select>
           </label>
           <label>
             Start
@@ -103,14 +132,23 @@
             </select>
           </label>
         </fieldset>
-        <p id="cricket-settings" class="cricket-note" role="tabpanel" aria-labelledby="cricket-tab" hidden>
-          Standard Cricket targets: 15–20 and bull. Singles count one mark,
-          doubles two, triples three; outer bull counts one and inner bull two.
-        </p>
       </div>
     </section>
 
-    <section class="entry-layout" aria-labelledby="entry-title">
+    <section class="panel scoreboard-panel" aria-labelledby="scoreboard-title">
+      <div class="scoreboard-heading">
+        <div>
+          <p class="eyebrow">GAME STATE</p>
+          <h2 id="scoreboard-title">Scoreboard</h2>
+          <p id="scoreboard-description" class="section-description">Add players to start a game.</p>
+        </div>
+        <button id="start-game-button" class="button button-primary" type="button" disabled>Start game</button>
+      </div>
+      <div id="scoreboard-content" class="table-scroll"></div>
+      <p id="location-summary" class="location-summary"></p>
+    </section>
+
+    <section id="entry-layout" class="entry-layout" aria-labelledby="entry-title" hidden>
       <div class="panel entry-panel">
         <div class="section-heading">
           <span class="step-number">03</span>
@@ -161,35 +199,59 @@
       <aside class="panel visit-panel" aria-labelledby="visit-title">
         <div class="visit-heading">
           <div>
-            <p class="eyebrow">CURRENT VISIT</p>
-            <h2 id="visit-title">Dart <span id="dart-count">1</span> of 3</h2>
+            <p class="eyebrow">CURRENT ROUND</p>
+            <h2 id="visit-title">Round <span id="round-number">1</span></h2>
           </div>
-          <span id="turn-label" class="turn-badge">Visit 1</span>
+          <span id="dart-count" class="turn-badge">Dart 1 of 3</span>
         </div>
         <p class="visit-player">Throwing for <strong id="visit-player">No player selected</strong></p>
         <ol id="current-throws" class="throw-list" aria-live="polite">
           <li class="empty-state">Your recorded darts will appear here.</li>
         </ol>
+        <div class="round-metrics">
+          <div>
+            <span id="round-points-label">Round score</span>
+            <strong id="round-points">0 pts</strong>
+          </div>
+          <div>
+            <span id="round-state-label">Remaining</span>
+            <strong id="round-state-value">501</strong>
+          </div>
+        </div>
+        <p id="round-status" class="round-status" role="status" aria-live="polite">Start by recording a dart.</p>
         <div class="visit-actions">
           <button id="undo-button" class="button button-tertiary" type="button" disabled>Undo last dart</button>
-          <button id="next-visit-button" class="button button-primary" type="button" disabled>Next visit</button>
+          <button id="next-round-button" class="button button-primary" type="button" disabled>Next round</button>
         </div>
-        <p class="score-note">Point values shown are raw board points. Game scoring and checkout rules are not applied in this prototype.</p>
+        <p class="score-note">Scores update after every dart. A round ends after three darts, a bust, or a checkout.</p>
       </aside>
     </section>
 
-    <section class="panel history-panel" aria-labelledby="history-title">
+    <section id="current-game-rounds-panel" class="panel history-panel" aria-labelledby="history-title" hidden>
       <div class="history-heading">
         <div>
-          <p class="eyebrow">THIS BROWSER SESSION</p>
-          <h2 id="history-title">Recorded visits</h2>
+          <p class="eyebrow">ACTIVE GAME</p>
+          <h2 id="history-title">Current game rounds</h2>
         </div>
-        <span id="session-count" class="muted">0 visits · 0 darts</span>
+        <span id="session-count" class="muted">0 rounds · 0 darts</span>
       </div>
       <ol id="visit-history" class="history-list">
-        <li class="empty-state">Completed visits will be listed here.</li>
+        <li class="empty-state">Rounds from the active game will appear here.</li>
       </ol>
-      <p class="prototype-note">Prototype only: entries are lost on refresh, there is no password gate or server submission, and this must not be deployed publicly yet.</p>
+    </section>
+
+    <section class="panel history-panel recorded-games-panel" aria-labelledby="recorded-games-title">
+      <div class="history-heading">
+        <div>
+          <p class="eyebrow">THIS BROWSER</p>
+          <h2 id="recorded-games-title">Recorded games</h2>
+        </div>
+        <span id="recorded-games-count" class="muted">0 games</span>
+      </div>
+      <ol id="recorded-games" class="history-list">
+        <li class="empty-state">Finished games will appear here.</li>
+      </ol>
+      <p id="game-storage-status" class="status-message" role="status" aria-live="polite"></p>
     </section>
   </main>
 

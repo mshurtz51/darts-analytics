@@ -1,6 +1,7 @@
 # Secrets and local environment
 .env
 .env.*
+**/darts-analytics-config.php
 !.env.example
 
 # Local data and exports

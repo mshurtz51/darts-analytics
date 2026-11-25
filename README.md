@@ -18,20 +18,36 @@ controls access to the tool but does not verify player identity.
 
 ## Initial game-entry scope
 
-- 01 games, beginning with 501
+- 01 games starting at 301, 501, or 701, with checkout and bust scoring
 - Cricket
-- Individual dart outcomes recorded by target and result, with inner and outer
-  singles distinguished
+- Cricket quick entry for targets 15–20, bull, miss, and bounce-out
+- Round totals, Cricket marks/points, and a per-game venue
+- Explicit Start game / Finish game flow, with completed games grouped in a
+  session archive
+- Saved player and location selection in the current browser
 - No SVG board or throw coordinates
 - Review and correction before a game is submitted
 
 ## Project status
 
-Milestone 1 (repository and architecture) is complete. Milestone 2's schema
-and data contract are drafted but not checked against the hosting database or
-imported. The Milestone 3 throw-entry prototype is available, but does not
-save data, apply game scoring, or enforce the shared password. Do not deploy it
-publicly yet. See the [architecture notes](docs/architecture.md) and
+The Milestone 3 recorder prototype and Milestone 4 local review/persistence are
+complete. The recorder applies 01 and Cricket scoring, supports review and
+correction of completed games, and saves the active game and finished-game
+archive in this browser across reloads. Player and location lists are also
+browser-local. Milestone 5's protected recorder route, server-side game
+validation, and transactional/idempotent submission are implemented in source.
+The host reports PHP 8.2, MariaDB 11.4.13, and enabled PDO/MySQL extensions,
+which meet the schema's baseline requirements. Deployment remains blocked:
+both public web hostnames pass TLS validation and redirect HTTP to HTTPS, but
+cPanel still lists an older expired certificate and the DNS address differs
+from the cPanel account's shared IP. Confirm which host serves the live site
+before uploading. A dedicated database and its permissions have not been
+confirmed. The PHP Selector shows a blank `open_basedir` setting, but PHP file
+access and throttle-file write permissions have not been runtime-tested. PHP
+is not installed locally, so the PHP validation tests have not run. No darts
+project files or data have been uploaded; back up the live front-end files
+before replacing them. See the [upload instructions](../UPLOAD-INSTRUCTIONS.md),
+[architecture notes](docs/architecture.md), and
 [data dictionary](docs/data-dictionary.md).
 
 ## Data and secrets
@@ -39,7 +55,8 @@ publicly yet. See the [architecture notes](docs/architecture.md) and
 Git stores application source, documentation, and database schema only. Live
 game records belong in the production relational database and must not be
 committed. Passwords and database credentials must be stored outside the
-repository and supplied through the hosting environment.
+repository. Configure the recorder with a PHP file outside `public_html` and
+outside Git; see the example in `server/config.example.php`.
 
 ## Development
 
@@ -49,6 +66,10 @@ Run the current static throw-entry prototype from the repository root:
 python -m http.server 8000 --directory web
 ```
 
-Then open `http://localhost:8000`. The prototype is in-memory only; refreshing
-the page loses its entries. Local persistence, game scoring, protected
-submission, and the production database are later milestones.
+Then open `http://localhost:8000`. Player and location lists are saved in
+browser storage on that device, along with the active game and completed-game
+archive. The static development server does not provide the protected login or
+submission API. Run `php darts-analytics/server/tests/validation.php` with PHP
+8.1+ to exercise the server-side validation cases; database submission tests
+require an authorized, dedicated database and are not run against the site's
+WordPress database.

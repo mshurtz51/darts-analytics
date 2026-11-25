@@ -18,8 +18,10 @@ CREATE TABLE players (
 CREATE TABLE games (
     game_id CHAR(36) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
     submission_id CHAR(36) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+    submission_hash CHAR(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
     game_type ENUM('x01', 'cricket', 'free_practice') NOT NULL,
     game_context ENUM('practice', 'competitive') NOT NULL,
+    location_name VARCHAR(120) NULL,
     game_status ENUM('submitted', 'corrected', 'voided')
         NOT NULL DEFAULT 'submitted',
     starting_score SMALLINT UNSIGNED NULL,
