@@ -1,0 +1,43 @@
+# Darts Analytics
+
+A browser-based darts recording and analytics project for a small group of
+players. The site will provide a public, read-only analytics dashboard and a
+password-protected game recorder, without individual player accounts.
+
+## Planned website paths
+
+- `/analytics/darts` — public dashboard, limited to information approved for
+  public display.
+- `/analytics/darts/input` — game recorder protected by a shared password.
+- A private record-management page will be defined before implementation.
+
+Players will enter their names when setting up a game. The shared recorder
+password controls access to the tool; it does not verify player identity.
+
+## Initial game-entry scope
+
+- 01 games, beginning with 501
+- Cricket
+- Individual dart outcomes recorded by target and result, with inner and outer
+  singles distinguished
+- No SVG board or throw coordinates
+- Review and correction before a game is submitted
+
+## Project status
+
+Milestone 1 is establishing the repository and architecture. The application,
+database schema, and hosting compatibility checks have not been completed.
+See [the architecture notes](docs/architecture.md) for decisions and open
+hosting checks.
+
+## Data and secrets
+
+Git stores application source, documentation, and database schema only. Live
+game records belong in the production relational database and must not be
+committed. Passwords and database credentials must be stored outside the
+repository and supplied through the hosting environment.
+
+## Development
+
+The application is not implemented yet. Local run and test instructions will
+be added with the first runnable component.
