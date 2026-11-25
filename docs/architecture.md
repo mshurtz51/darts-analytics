@@ -16,7 +16,8 @@
 The current portfolio website uses a PHP front controller for clean routes.
 The target public dashboard path is `/analytics/darts`. The game recorder is
 planned for `/analytics/darts/input`; it must require a shared password but
-not individual user accounts.
+not individual user accounts. Players have a display name and unique username
+for selecting and identifying records; the username is not a credential.
 
 The dashboard is read-only. Player names, profiles, and other identifiable
 information should only be shown publicly with the players' consent. Detailed

@@ -11,8 +11,10 @@ password-protected game recorder, without individual player accounts.
 - `/analytics/darts/input` — game recorder protected by a shared password.
 - A private record-management page will be defined before implementation.
 
-Players will enter their names when setting up a game. The shared recorder
-password controls access to the tool; it does not verify player identity.
+Players will enter a display name and unique username when added to a game.
+The username is a player identifier, not an account credential; there are no
+individual passwords or verified user accounts. The shared recorder password
+controls access to the tool but does not verify player identity.
 
 ## Initial game-entry scope
 

@@ -4,6 +4,7 @@
 CREATE TABLE players (
     player_id CHAR(36) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
     display_name VARCHAR(80) NOT NULL,
+    username VARCHAR(32) CHARACTER SET ascii COLLATE ascii_general_ci NOT NULL,
     is_active BOOLEAN NOT NULL DEFAULT TRUE,
     public_profile_enabled BOOLEAN NOT NULL DEFAULT FALSE,
     public_profile_consent_at DATETIME(3) NULL,
@@ -11,7 +12,7 @@ CREATE TABLE players (
     updated_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3)
         ON UPDATE CURRENT_TIMESTAMP(3),
     PRIMARY KEY (player_id),
-    UNIQUE KEY uq_players_display_name (display_name)
+    UNIQUE KEY uq_players_username (username)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE games (

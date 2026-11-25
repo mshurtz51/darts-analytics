@@ -9,7 +9,7 @@ ending early does not get padded with artificial darts.
 
 | Table | Grain | Purpose |
 | --- | --- | --- |
-| `players` | One row per player | Stable player identity, chosen display name, active/public-consent state |
+| `players` | One row per player | Stable player identity, display name, unique username, active/public-consent state |
 | `games` | One row per submitted game or practice session | Format, context, rules, submission idempotency, completion, winner, and status |
 | `game_players` | One row per participant in a game | Player order and participant membership |
 | `turns` | One row per player's visit | Turn order, score snapshots, raw/credited visit totals, and bust status |
@@ -17,9 +17,11 @@ ending early does not get padded with artificial darts.
 | `throw_corrections` | One row per correction to a throw | Previous throw state, correction reason, and revision order |
 
 `game_players` uses `(game_id, player_id)` as its primary key. Players are
-referenced by stable UUIDs rather than names. Display names are unique under
-the database's case- and accent-insensitive collation; a player with a shared
-name should use a distinct nickname.
+referenced by stable UUIDs rather than names. `display_name` may be shared;
+`username` is a unique, case-insensitive ASCII handle. It is only a
+selection/record identifier, not a login: there is no per-player password or
+identity verification. The server should normalize usernames to lowercase and
+validate their allowed characters before insertion.
 
 ## Game formats and rules
 
