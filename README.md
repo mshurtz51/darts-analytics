@@ -25,10 +25,10 @@ password controls access to the tool; it does not verify player identity.
 
 ## Project status
 
-Milestone 1 is establishing the repository and architecture. The application,
-database schema, and hosting compatibility checks have not been completed.
-See [the architecture notes](docs/architecture.md) for decisions and open
-hosting checks.
+Milestone 1 (repository and architecture) is complete. The Milestone 2 schema
+and per-dart data contract are drafted but have not been checked against the
+hosting database or imported. See the [architecture notes](docs/architecture.md)
+and [data dictionary](docs/data-dictionary.md).
 
 ## Data and secrets
 

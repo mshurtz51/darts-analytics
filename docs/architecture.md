@@ -34,9 +34,10 @@ The password must not be embedded in client-side code or committed to Git.
 - **Public dashboard:** read-only, consent-appropriate summaries.
 - **Private management:** detailed records and correction controls.
 
-The database engine and exact throw schema are intentionally deferred to the
-database-design milestone. Do not put database dumps, player records, or
-credentials in the repository.
+The initial relational schema is in `database/schema.sql`, with field
+definitions in `docs/data-dictionary.md`. It targets MySQL 8+ or MariaDB
+10.2.7+ pending confirmation of the hosting version. Do not put database
+dumps, player records, or credentials in the repository.
 
 ## Throw-entry direction
 
@@ -83,8 +84,9 @@ checks are complete.
 
 1. **Repository and architecture** — this document and the repository
    foundation.
-2. **Database and throw contract** — finalize the relational schema, scoring
-   observations, correction history, and validation rules.
+2. **Database and throw contract** — draft the relational schema, scoring
+   observations, correction history, and validation rules; verify it against
+   the production hosting database before deployment.
 3. **Throw-entry interface** — build separate, responsive 01 and Cricket
    entry flows without a dartboard graphic or coordinates.
 4. **Game logic and review** — calculate game state, persist unfinished games

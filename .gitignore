@@ -6,7 +6,6 @@
 # Local data and exports
 /data/
 /exports/
-*.sql
 *.sqlite
 *.sqlite3
 
