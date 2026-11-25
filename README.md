@@ -27,10 +27,12 @@ controls access to the tool but does not verify player identity.
 
 ## Project status
 
-Milestone 1 (repository and architecture) is complete. The Milestone 2 schema
-and per-dart data contract are drafted but have not been checked against the
-hosting database or imported. See the [architecture notes](docs/architecture.md)
-and [data dictionary](docs/data-dictionary.md).
+Milestone 1 (repository and architecture) is complete. Milestone 2's schema
+and data contract are drafted but not checked against the hosting database or
+imported. The Milestone 3 throw-entry prototype is available, but does not
+save data, apply game scoring, or enforce the shared password. Do not deploy it
+publicly yet. See the [architecture notes](docs/architecture.md) and
+[data dictionary](docs/data-dictionary.md).
 
 ## Data and secrets
 
@@ -41,5 +43,12 @@ repository and supplied through the hosting environment.
 
 ## Development
 
-The application is not implemented yet. Local run and test instructions will
-be added with the first runnable component.
+Run the current static throw-entry prototype from the repository root:
+
+```powershell
+python -m http.server 8000 --directory web
+```
+
+Then open `http://localhost:8000`. The prototype is in-memory only; refreshing
+the page loses its entries. Local persistence, game scoring, protected
+submission, and the production database are later milestones.

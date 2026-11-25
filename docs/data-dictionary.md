@@ -21,7 +21,8 @@ referenced by stable UUIDs rather than names. `display_name` may be shared;
 `username` is a unique, case-insensitive ASCII handle. It is only a
 selection/record identifier, not a login: there is no per-player password or
 identity verification. The server should normalize usernames to lowercase and
-validate their allowed characters before insertion.
+validate their allowed characters before insertion. The current interface
+accepts 1–32 lowercase letters, numbers, underscores, and hyphens.
 
 ## Game formats and rules
 

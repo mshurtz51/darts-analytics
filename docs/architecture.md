@@ -88,8 +88,9 @@ checks are complete.
 2. **Database and throw contract** — draft the relational schema, scoring
    observations, correction history, and validation rules; verify it against
    the production hosting database before deployment.
-3. **Throw-entry interface** — build separate, responsive 01 and Cricket
-   entry flows without a dartboard graphic or coordinates.
+3. **Throw-entry interface** — the responsive 01 and Cricket entry prototype
+   is in `web/`; validate its interaction before adding game state or
+   persistence.
 4. **Game logic and review** — calculate game state, persist unfinished games
    locally, and support review and correction.
 5. **Submission and deployment** — add server-side validation, protected

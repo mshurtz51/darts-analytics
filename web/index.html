@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111a24">
+  <title>Darts Throw Entry</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="#" aria-label="Darts Analytics throw entry">
+      <span class="brand-mark" aria-hidden="true">D</span>
+      <span>Darts Analytics <small>THROW ENTRY</small></span>
+    </a>
+    <span class="prototype-label">Prototype · local only</span>
+  </header>
+
+  <main class="page-shell">
+    <section class="intro">
+      <p class="eyebrow">MANUAL DATA COLLECTION</p>
+      <h1>Record a visit</h1>
+      <p>Log what each dart hit. No board coordinates or account login required.</p>
+    </section>
+
+    <section class="panel setup-panel" aria-labelledby="players-title">
+      <div class="section-heading">
+        <span class="step-number">01</span>
+        <div>
+          <h2 id="players-title">Players</h2>
+          <p>Display names can repeat; each player needs a unique username.</p>
+        </div>
+      </div>
+
+      <form id="player-form" class="player-form">
+        <label>
+          Display name
+          <input id="display-name" name="display-name" maxlength="80" autocomplete="name" required>
+        </label>
+        <label>
+          Username
+          <input id="username" name="username" maxlength="32" autocomplete="off"
+                 aria-describedby="username-help" required>
+          <span id="username-help" class="field-help">Letters, numbers, underscores, and hyphens.</span>
+        </label>
+        <button class="button button-secondary add-player-button" type="submit">Add player</button>
+      </form>
+
+      <p id="player-message" class="status-message" role="status" aria-live="polite"></p>
+
+      <div class="player-select-row">
+        <label for="active-player">Throwing for</label>
+        <select id="active-player" disabled>
+          <option value="">Add a player to begin</option>
+        </select>
+        <span id="player-count" class="muted">0 players</span>
+      </div>
+    </section>
+
+    <section class="panel game-panel" aria-labelledby="game-title">
+      <div class="section-heading">
+        <span class="step-number">02</span>
+        <div>
+          <h2 id="game-title">Game setup</h2>
+          <p>Choose the scoring format for this recording.</p>
+        </div>
+      </div>
+
+      <div class="format-switch" role="tablist" aria-label="Game format">
+        <button id="x01-tab" class="format-tab is-active" type="button" role="tab"
+                aria-selected="true" aria-controls="x01-settings">01 game</button>
+        <button id="cricket-tab" class="format-tab" type="button" role="tab"
+                aria-selected="false" aria-controls="cricket-settings">Cricket</button>
+      </div>
+
+      <div class="settings-grid">
+        <label>
+          Game context
+          <select id="game-context">
+            <option value="practice">Practice</option>
+            <option value="competitive">Competitive</option>
+          </select>
+        </label>
+        <fieldset id="x01-settings" class="rules-fieldset" role="tabpanel" aria-labelledby="x01-tab">
+          <legend>01 rules</legend>
+          <label>
+            Starting score
+            <input id="starting-score" type="number" min="2" max="9999" value="501" inputmode="numeric">
+          </label>
+          <label>
+            Start
+            <select id="double-in">
+              <option value="false">Straight in</option>
+              <option value="true">Double in</option>
+            </select>
+          </label>
+          <label>
+            Finish
+            <select id="double-out">
+              <option value="true" selected>Double out</option>
+              <option value="false">Straight out</option>
+            </select>
+          </label>
+        </fieldset>
+        <p id="cricket-settings" class="cricket-note" role="tabpanel" aria-labelledby="cricket-tab" hidden>
+          Standard Cricket targets: 15–20 and bull. Singles count one mark,
+          doubles two, triples three; outer bull counts one and inner bull two.
+        </p>
+      </div>
+    </section>
+
+    <section class="entry-layout" aria-labelledby="entry-title">
+      <div class="panel entry-panel">
+        <div class="section-heading">
+          <span class="step-number">03</span>
+          <div>
+            <h2 id="entry-title">Enter each dart</h2>
+            <p id="entry-instructions">Tap a number, then choose the ring.</p>
+          </div>
+        </div>
+
+        <div class="target-area">
+          <div class="target-heading">
+            <h3 id="target-title">Numbered segment</h3>
+            <span id="target-prompt" class="muted">Choose a number</span>
+          </div>
+          <div id="target-grid" class="target-grid" role="group" aria-label="Numbered segments"></div>
+        </div>
+
+        <div id="ring-area" class="ring-area">
+          <h3>Ring</h3>
+          <div class="ring-grid" role="group" aria-label="Scoring ring">
+            <button type="button" class="ring-button" data-ring="single_inner">Inner single</button>
+            <button type="button" class="ring-button" data-ring="single_outer">Outer single</button>
+            <button type="button" class="ring-button" data-ring="double">Double</button>
+            <button type="button" class="ring-button" data-ring="triple">Triple</button>
+          </div>
+        </div>
+
+        <div class="quick-outcomes">
+          <h3>Quick entry</h3>
+          <div class="quick-grid" role="group" aria-label="Bull, miss, and bounce-out">
+            <button type="button" class="quick-button" data-ring="outer_bull">
+              <strong>Outer bull</strong><span>25 points</span>
+            </button>
+            <button type="button" class="quick-button" data-ring="inner_bull">
+              <strong>Inner bull</strong><span>50 points</span>
+            </button>
+            <button type="button" class="quick-button quick-button-muted" data-ring="miss">
+              <strong>Miss</strong><span>0 points</span>
+            </button>
+            <button type="button" class="quick-button quick-button-muted" data-ring="bounce_out">
+              <strong>Bounce-out</strong><span>0 points</span>
+            </button>
+          </div>
+        </div>
+        <p id="entry-message" class="status-message" role="status" aria-live="polite"></p>
+      </div>
+
+      <aside class="panel visit-panel" aria-labelledby="visit-title">
+        <div class="visit-heading">
+          <div>
+            <p class="eyebrow">CURRENT VISIT</p>
+            <h2 id="visit-title">Dart <span id="dart-count">1</span> of 3</h2>
+          </div>
+          <span id="turn-label" class="turn-badge">Visit 1</span>
+        </div>
+        <p class="visit-player">Throwing for <strong id="visit-player">No player selected</strong></p>
+        <ol id="current-throws" class="throw-list" aria-live="polite">
+          <li class="empty-state">Your recorded darts will appear here.</li>
+        </ol>
+        <div class="visit-actions">
+          <button id="undo-button" class="button button-tertiary" type="button" disabled>Undo last dart</button>
+          <button id="next-visit-button" class="button button-primary" type="button" disabled>Next visit</button>
+        </div>
+        <p class="score-note">Point values shown are raw board points. Game scoring and checkout rules are not applied in this prototype.</p>
+      </aside>
+    </section>
+
+    <section class="panel history-panel" aria-labelledby="history-title">
+      <div class="history-heading">
+        <div>
+          <p class="eyebrow">THIS BROWSER SESSION</p>
+          <h2 id="history-title">Recorded visits</h2>
+        </div>
+        <span id="session-count" class="muted">0 visits · 0 darts</span>
+      </div>
+      <ol id="visit-history" class="history-list">
+        <li class="empty-state">Completed visits will be listed here.</li>
+      </ol>
+      <p class="prototype-note">Prototype only: entries are lost on refresh, there is no password gate or server submission, and this must not be deployed publicly yet.</p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <span>Darts Analytics</span>
+    <span>Throw-level records · Manual entry</span>
+  </footer>
+</body>
+</html>
