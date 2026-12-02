@@ -45,8 +45,8 @@ doesn't prove who anyone is.
 - A throw heatmap built from the recorded number and ring for every dart
 - Full game histories with round scores and every dart
 
-The dashboard hides voided games and anything from before the private
-`public_dashboard_from_utc` date. Unfinished games count toward scoring and
+The dashboard hides voided games and anything from before a private
+publication date. Unfinished games count toward scoring and
 throw stats, but never as wins or losses, and there's a filter to hide them.
 Database IDs and exact impact spots are never exposed. The heatmap shows where
 darts were recorded, not where someone was aiming.
@@ -61,13 +61,6 @@ More detail:
 [architecture](docs/architecture.md),
 [data dictionary](docs/data-dictionary.md),
 [analytics methodology](docs/analytics-methodology.md).
-
-## Secrets
-
-Game data lives in the production database and never goes in Git. The same
-goes for passwords and database credentials. Keep them in a PHP config file
-outside `public_html` and outside the repo. `server/config.example.php` shows
-the format.
 
 ## Running it locally
 
