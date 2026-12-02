@@ -1,0 +1,570 @@
+.darts-dashboard {
+  font-family: Arial, sans-serif;
+}
+
+.darts-dashboard section {
+  margin: 2.5rem 0;
+}
+
+.darts-dashboard-status {
+  margin: 1.5rem 0;
+  border-left: 3px solid var(--accent, #b53632);
+  padding: 0.7rem 0.9rem;
+  background: #fff;
+  font-size: 0.9rem;
+}
+
+.darts-dashboard-status.is-error {
+  border-left-color: #a52b2b;
+  color: #842020;
+}
+
+.darts-dashboard-unfinished-filter {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.darts-dashboard-unfinished-filter input {
+  width: 1.15rem;
+  height: 1.15rem;
+}
+
+.darts-dashboard-note,
+.darts-dashboard-method-note {
+  max-width: 920px;
+  color: var(--muted, #68645f);
+  font-size: 0.9rem;
+  line-height: 1.6;
+}
+
+.darts-dashboard-filter-panel {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.85rem;
+  padding: 1rem;
+  border: 1px solid var(--line, #d8d1c7);
+  background: #fff;
+}
+
+.darts-dashboard-filter-panel label,
+.darts-dashboard-chart-control {
+  display: grid;
+  gap: 0.4rem;
+  color: #5f5b56;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.darts-dashboard-filter-panel select,
+.darts-dashboard-filter-panel input,
+.darts-dashboard-chart-control select {
+  width: 100%;
+  min-height: 2.6rem;
+  border: 1px solid #c9c1b6;
+  border-radius: 0;
+  padding: 0.5rem 0.65rem;
+  background: #fbfaf8;
+  color: #292b2e;
+  font: inherit;
+  font-size: 0.9rem;
+}
+
+.darts-dashboard-filter-panel :disabled {
+  opacity: 0.65;
+}
+
+.darts-dashboard-visual-filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+  align-items: end;
+  gap: 0.75rem;
+  margin: 0 0 1rem;
+}
+
+.darts-dashboard-visual-filters label {
+  display: grid;
+  gap: 0.35rem;
+  color: #5f5b56;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.darts-dashboard-visual-filters [hidden] {
+  display: none !important;
+}
+
+.darts-dashboard-visual-filters select {
+  width: 100%;
+  min-height: 2.75rem;
+  border: 1px solid #c9c1b6;
+  border-radius: 0;
+  padding: 0.5rem 0.6rem;
+  background: #fbfaf8;
+  color: #292b2e;
+  font: inherit;
+  font-size: 0.88rem;
+}
+
+.darts-dashboard-visual-filters :disabled {
+  opacity: 0.65;
+}
+
+.darts-dashboard-toggle {
+  min-height: 2.75rem;
+  align-self: end;
+  border: 1px solid #8e2d29;
+  padding: 0.55rem 0.75rem;
+  background: #fff;
+  color: #8e2d29;
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.darts-dashboard-toggle:hover,
+.darts-dashboard-toggle[aria-pressed="true"] {
+  background: #8e2d29;
+  color: #fff;
+}
+
+.darts-dashboard-toggle:focus-visible,
+.darts-dashboard-visual-filters select:focus-visible {
+  outline: 3px solid #315e80;
+  outline-offset: 2px;
+}
+
+.darts-dashboard-section-heading {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 1.5rem;
+  margin-bottom: 1rem;
+}
+
+.darts-dashboard-section-heading h2 {
+  margin: 0.25rem 0 0;
+  font-size: clamp(1.55rem, 3vw, 2rem);
+}
+
+.darts-dashboard-section-heading > p {
+  max-width: 420px;
+  margin: 0;
+  color: var(--muted, #68645f);
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+
+.darts-dashboard-kicker {
+  color: #9c3c35;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.darts-dashboard-chart-control {
+  width: min(230px, 42%);
+}
+
+.darts-dashboard-player-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.darts-dashboard-player-card {
+  min-width: 0;
+  padding: 1.1rem;
+  background: #252c32;
+  color: #f7f4ef;
+}
+
+.darts-dashboard-player-card.is-comparison {
+  background: #354a5a;
+}
+
+.darts-dashboard-player-card > h3 {
+  margin: 0 0 1rem;
+  font-size: 1.25rem;
+}
+
+.darts-dashboard-stat-group + .darts-dashboard-stat-group {
+  margin-top: 1rem;
+  border-top: 1px solid rgb(255 255 255 / 18%);
+  padding-top: 0.8rem;
+}
+
+.darts-dashboard-stat-group h4 {
+  margin: 0 0 0.7rem;
+  color: #d7d0c7;
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.darts-dashboard-closeout-rule h5 {
+  margin: 0 0 0.7rem;
+  color: #d7d0c7;
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.darts-dashboard-stat-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin: 0;
+}
+
+.darts-dashboard-stat-grid > div {
+  min-width: 0;
+}
+
+.darts-dashboard-stat-grid dt {
+  color: #c9c8c4;
+  font-size: 0.68rem;
+}
+
+.darts-dashboard-stat-grid dd {
+  margin: 0.25rem 0 0;
+  font-size: clamp(1rem, 2vw, 1.45rem);
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+
+.darts-dashboard-chart-wrap,
+.darts-dashboard-table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--line, #d8d1c7);
+  background: var(--card, #fff);
+}
+
+.darts-dashboard-chart-wrap {
+  padding: 0.75rem;
+}
+
+#darts-trend-chart {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.darts-chart-grid {
+  stroke: #e2ddd5;
+  stroke-width: 1;
+}
+
+.darts-chart-axis-label {
+  fill: #68645f;
+  font-size: 11px;
+}
+
+.darts-chart-line {
+  fill: none;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.darts-chart-point {
+  stroke: #fff;
+  stroke-width: 2;
+}
+
+.darts-chart-empty {
+  fill: #68645f;
+  font-size: 14px;
+}
+
+.darts-dashboard-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-top: 0.85rem;
+}
+
+.darts-dashboard-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.82rem;
+}
+
+.darts-dashboard-legend-swatch {
+  display: inline-block;
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 50%;
+}
+
+.darts-dashboard-heatmaps {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.darts-dashboard-heatmap-card {
+  min-width: 0;
+  padding: 1rem;
+  border: 1px solid var(--line, #d8d1c7);
+  background: var(--card, #fff);
+}
+
+.darts-dashboard-heatmap-card h3 {
+  margin: 0 0 0.75rem;
+}
+
+.darts-heatmap-board {
+  display: block;
+  width: min(100%, 440px);
+  margin: 0 auto;
+}
+
+.darts-heatmap-zone {
+  stroke: #68635c;
+  stroke-width: 0.8;
+  vector-effect: non-scaling-stroke;
+}
+
+.darts-heatmap-zone:focus {
+  outline: none;
+  stroke: #17191c;
+  stroke-width: 2.4;
+}
+
+.darts-heatmap-number {
+  fill: #292b2e;
+  font-size: 12px;
+  font-weight: 700;
+  pointer-events: none;
+}
+
+.darts-heatmap-data-label {
+  fill: #17191c;
+  font-size: 10px;
+  font-weight: 700;
+  paint-order: stroke;
+  pointer-events: none;
+  stroke: #fff;
+  stroke-linejoin: round;
+  stroke-width: 1.5px;
+}
+
+.darts-heatmap-data-label.is-small {
+  font-size: 7px;
+}
+
+.darts-dashboard-heatmap-summary,
+.darts-dashboard-heatmap-legend {
+  margin: 0.5rem 0 0;
+  font-size: 0.78rem;
+  line-height: 1.5;
+}
+
+.darts-dashboard-heatmap-summary {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.darts-dashboard-heatmap-legend {
+  color: var(--muted, #68645f);
+}
+
+.darts-dashboard-game-history {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.darts-dashboard-game {
+  border: 1px solid var(--line, #d8d1c7);
+  background: var(--card, #fff);
+}
+
+.darts-dashboard-game > summary {
+  padding: 0.85rem 1rem;
+  font-size: 0.88rem;
+  font-weight: 700;
+  line-height: 1.5;
+  cursor: pointer;
+}
+
+.darts-dashboard-game[open] > summary {
+  border-bottom: 1px solid var(--line, #d8d1c7);
+}
+
+.darts-dashboard-game-content {
+  padding: 1rem;
+}
+
+.darts-dashboard-game-meta {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 0.75rem;
+  margin: 0 0 1rem;
+}
+
+.darts-dashboard-game-meta dt {
+  color: var(--muted, #68645f);
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.darts-dashboard-game-meta dd {
+  margin: 0.2rem 0 0;
+  font-size: 0.85rem;
+}
+
+.darts-dashboard-game-content > h4 {
+  margin: 1rem 0 0.65rem;
+}
+
+.darts-dashboard-game-turns {
+  display: grid;
+  gap: 0.55rem;
+  margin: 0;
+  padding-left: 1.5rem;
+}
+
+.darts-dashboard-game-turns > li {
+  padding: 0.65rem;
+  background: #f7f4ef;
+}
+
+.darts-dashboard-game-turns p {
+  margin: 0;
+  font-size: 0.82rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.darts-dashboard-game-throws {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0.5rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.darts-dashboard-game-throws li {
+  padding: 0.3rem 0.45rem;
+  background: #e9e3da;
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.darts-dashboard table {
+  width: 100%;
+  min-width: 880px;
+  border-collapse: collapse;
+  font-size: 0.8rem;
+  text-align: left;
+}
+
+.darts-dashboard th,
+.darts-dashboard td {
+  padding: 0.72rem;
+  border-bottom: 1px solid var(--line, #d8d1c7);
+  white-space: nowrap;
+}
+
+.darts-dashboard th {
+  position: sticky;
+  top: 0;
+  background: #efeae3;
+  color: #514d48;
+  font-size: 0.68rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.darts-dashboard tbody tr:hover {
+  background: #f4f0e9;
+}
+
+.darts-dashboard-player-link {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: #8e2d29;
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.darts-dashboard-empty {
+  margin: 0;
+  color: var(--muted, #68645f);
+  font-size: 0.88rem;
+}
+
+.darts-dashboard-player-card .darts-dashboard-empty {
+  color: #e5dfd6;
+}
+
+.darts-dashboard-closeout-note {
+  margin: 0.85rem 0 0;
+  color: #e5dfd6;
+  font-size: 0.78rem;
+  line-height: 1.5;
+}
+
+.darts-dashboard-footer {
+  margin-top: 1.5rem;
+  font-size: 0.82rem;
+}
+
+@media (max-width: 900px) {
+  .darts-dashboard-filter-panel {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .darts-dashboard-stat-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 650px) {
+  .darts-dashboard-section-heading {
+    align-items: start;
+    flex-direction: column;
+  }
+
+  .darts-dashboard-chart-control {
+    width: 100%;
+  }
+
+  .darts-dashboard-player-cards,
+  .darts-dashboard-heatmaps {
+    grid-template-columns: 1fr;
+  }
+
+  .darts-dashboard-stat-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .darts-dashboard-visual-filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 420px) {
+  .darts-dashboard-filter-panel {
+    grid-template-columns: 1fr;
+  }
+
+  .darts-dashboard-visual-filters {
+    grid-template-columns: 1fr;
+  }
+}

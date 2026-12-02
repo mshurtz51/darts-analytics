@@ -59,12 +59,12 @@ function darts_render_protected_recorder(string $csrfToken): void
     $token = htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8');
     $html = str_replace(
         '<link rel="stylesheet" href="styles.css">',
-        '<link rel="stylesheet" href="/darts-recorder/styles.css">',
+        '<link rel="stylesheet" href="/darts-recorder/styles.css?v=8">',
         $html,
     );
     $html = str_replace(
         '<script src="app.js" defer></script>',
-        '<meta name="darts-api-url" content="/analytics/darts/api/games"><meta name="darts-csrf-token" content="' . $token . '"><script src="/darts-recorder/app.js" defer></script>',
+        '<meta name="darts-api-url" content="/analytics/darts/api/games"><meta name="darts-directory-url" content="/analytics/darts/api/directory"><meta name="darts-csrf-token" content="' . $token . '"><script src="/darts-recorder/app.js?v=11" defer></script>',
         $html,
     );
     $html = preg_replace(

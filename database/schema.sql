@@ -6,8 +6,6 @@ CREATE TABLE players (
     display_name VARCHAR(80) NOT NULL,
     username VARCHAR(32) CHARACTER SET ascii COLLATE ascii_general_ci NOT NULL,
     is_active BOOLEAN NOT NULL DEFAULT TRUE,
-    public_profile_enabled BOOLEAN NOT NULL DEFAULT FALSE,
-    public_profile_consent_at DATETIME(3) NULL,
     created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
     updated_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3)
         ON UPDATE CURRENT_TIMESTAMP(3),
@@ -15,18 +13,25 @@ CREATE TABLE players (
     UNIQUE KEY uq_players_username (username)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+CREATE TABLE locations (
+    location_name VARCHAR(120) NOT NULL,
+    PRIMARY KEY (location_name)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 CREATE TABLE games (
     game_id CHAR(36) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
     submission_id CHAR(36) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
     submission_hash CHAR(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
-    game_type ENUM('x01', 'cricket', 'free_practice') NOT NULL,
+    game_type ENUM('x01', 'cricket', 'free_practice', '121') NOT NULL,
     game_context ENUM('practice', 'competitive') NOT NULL,
     location_name VARCHAR(120) NULL,
-    game_status ENUM('submitted', 'corrected', 'voided')
+    game_status ENUM('submitted', 'corrected', 'voided', 'unfinished')
         NOT NULL DEFAULT 'submitted',
     starting_score SMALLINT UNSIGNED NULL,
     double_in BOOLEAN NULL,
     double_out BOOLEAN NULL,
+    double_bull BOOLEAN NOT NULL DEFAULT TRUE,
+    single_bull_50 BOOLEAN NOT NULL DEFAULT FALSE,
     winner_player_id CHAR(36) CHARACTER SET ascii COLLATE ascii_bin NULL,
     started_at DATETIME(3) NOT NULL,
     completed_at DATETIME(3) NOT NULL,
@@ -47,6 +52,7 @@ CREATE TABLE game_players (
     game_id CHAR(36) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
     player_id CHAR(36) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
     player_order SMALLINT UNSIGNED NOT NULL,
+    team_number TINYINT UNSIGNED NULL,
     PRIMARY KEY (game_id, player_id),
     UNIQUE KEY uq_game_players_order (game_id, player_order),
     CONSTRAINT fk_game_players_game

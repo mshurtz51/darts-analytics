@@ -1,6 +1,11 @@
 <?php
 declare(strict_types=1);
 
+function darts_team_submission_version(): int
+{
+    return 1;
+}
+
 final class DartsIdempotencyConflict extends RuntimeException
 {
 }
@@ -82,14 +87,22 @@ function darts_store_submission(PDO $pdo, array $game): array
         foreach ($game['players'] as $player) {
             $playerIdMap[$player['client_id']] = darts_resolve_player($pdo, $player);
         }
-        $winnerId = $playerIdMap[$game['winner_client_id']];
+        if ($game['location_name'] !== null) {
+            $locationInsert = $pdo->prepare(
+                'INSERT INTO locations (location_name) VALUES (?) ON DUPLICATE KEY UPDATE location_name = location_name',
+            );
+            $locationInsert->execute([$game['location_name']]);
+        }
+        $winnerId = $game['winner_client_id'] === null
+            ? null
+            : $playerIdMap[$game['winner_client_id']];
         $gameId = darts_new_uuid();
         $gameInsert = $pdo->prepare(
             'INSERT INTO games (
                 game_id, submission_id, submission_hash, game_type, game_context, location_name,
-                starting_score, double_in, double_out, winner_player_id,
+                game_status, starting_score, double_in, double_out, double_bull, single_bull_50, winner_player_id,
                 started_at, completed_at
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
         );
         $gameInsert->execute([
             $gameId,
@@ -98,19 +111,31 @@ function darts_store_submission(PDO $pdo, array $game): array
             $game['game_type'],
             $game['game_context'],
             $game['location_name'],
+            $game['game_status'] ?? 'submitted',
             $game['starting_score'],
             $game['double_in'] === null ? null : (int) $game['double_in'],
             $game['double_out'] === null ? null : (int) $game['double_out'],
+            (int) ($game['double_bull'] ?? true),
+            (int) ($game['single_bull_50'] ?? false),
             $winnerId,
             $game['started_at'],
             $game['completed_at'],
         ]);
 
+        $teamByPlayer = [];
+        foreach ($game['teams'] ?? [] as $team) {
+            foreach ($team['player_ids'] as $clientId) {
+                $teamByPlayer[$clientId] = $team['number'];
+            }
+        }
         $gamePlayerInsert = $pdo->prepare(
-            'INSERT INTO game_players (game_id, player_id, player_order) VALUES (?, ?, ?)',
+            'INSERT INTO game_players (game_id, player_id, player_order, team_number) VALUES (?, ?, ?, ?)',
         );
         foreach ($game['players'] as $index => $player) {
-            $gamePlayerInsert->execute([$gameId, $playerIdMap[$player['client_id']], $index + 1]);
+            $gamePlayerInsert->execute([
+                $gameId, $playerIdMap[$player['client_id']], $index + 1,
+                $teamByPlayer[$player['client_id']] ?? null,
+            ]);
         }
 
         $turnInsert = $pdo->prepare(

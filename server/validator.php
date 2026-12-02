@@ -1,6 +1,11 @@
 <?php
 declare(strict_types=1);
 
+function darts_team_validation_version(): int
+{
+    return 1;
+}
+
 function darts_invalid(string $message): never
 {
     throw new InvalidArgumentException($message);
@@ -24,6 +29,16 @@ function darts_text(mixed $value, int $maximum, bool $allowEmpty = false): strin
     }
 
     return $value;
+}
+
+function darts_username(mixed $value): string
+{
+    $username = strtolower(darts_text($value, 32));
+    if (preg_match('/\A[a-z0-9][a-z0-9_-]{0,31}\z/D', $username) !== 1) {
+        darts_invalid('Player usernames must use lowercase letters, numbers, underscores, or hyphens.');
+    }
+
+    return $username;
 }
 
 function darts_iso_datetime(mixed $value): DateTimeImmutable
@@ -64,7 +79,7 @@ function darts_raw_points(string $ring, ?int $target): int
         : $target * $multipliers[$ring];
 }
 
-function darts_normalize_throw(mixed $throw, string $format): array
+function darts_normalize_throw(mixed $throw): array
 {
     if (!is_array($throw)
         || !isset($throw['dartNumber'])
@@ -88,9 +103,6 @@ function darts_normalize_throw(mixed $throw, string $format): array
         if (!is_int($target) || $target < 1 || $target > 20) {
             darts_invalid('Numbered darts need a target from 1 to 20.');
         }
-        if ($format === 'cricket' && ($target < 15 || $target > 20)) {
-            darts_invalid('Cricket numbered targets must be from 15 to 20.');
-        }
     } elseif ($target !== null) {
         darts_invalid('Bull, miss, and bounce-out records must not include a numbered target.');
     }
@@ -113,7 +125,8 @@ function darts_cricket_target(array $throw): ?string
     if ($throw['ring'] === 'outer_bull' || $throw['ring'] === 'inner_bull') {
         return 'bull';
     }
-    return $throw['segment_number'] === null ? null : (string) $throw['segment_number'];
+    $target = $throw['segment_number'];
+    return $target !== null && $target >= 15 && $target <= 20 ? (string) $target : null;
 }
 
 function darts_cricket_marks(array $throw): int
@@ -144,13 +157,17 @@ function darts_cricket_won(string $playerId, array $marks, array $scores, array 
 
 function darts_validate_submission(array $input): array
 {
+    $unfinished = $input['unfinished'] ?? false;
+    if (!is_bool($unfinished)) {
+        darts_invalid('The unfinished game flag must be true or false.');
+    }
     $submissionId = $input['submissionId'] ?? null;
     if (!darts_is_uuid($submissionId)) {
         darts_invalid('The submission id must be a UUID.');
     }
 
     $format = $input['format'] ?? null;
-    if (!is_string($format) || !in_array($format, ['x01', 'cricket'], true)) {
+    if (!is_string($format) || !in_array($format, ['x01', '121', 'cricket'], true)) {
         darts_invalid('The game format is not supported.');
     }
     $context = $input['context'] ?? null;
@@ -164,10 +181,23 @@ function darts_validate_submission(array $input): array
     $startingScore = $input['startingScore'] ?? null;
     $doubleIn = $input['doubleIn'] ?? null;
     $doubleOut = $input['doubleOut'] ?? null;
+    $doubleBull = array_key_exists('doubleBull', $input) ? $input['doubleBull'] : true;
+    $singleBull50 = array_key_exists('singleBull50', $input) ? $input['singleBull50'] : false;
+    if (!is_bool($doubleBull)
+        || (!$doubleBull && ($format !== 'x01' || $doubleIn !== false || $doubleOut !== false))) {
+        darts_invalid('Double bull is required for Cricket, 121, and double-in or double-out games.');
+    }
+    if (!is_bool($singleBull50) || ($singleBull50 && $doubleBull)) {
+        darts_invalid('The single-bull scoring rule is invalid.');
+    }
     if ($format === 'x01') {
         if (!is_int($startingScore) || !in_array($startingScore, [301, 501, 701], true)
             || !is_bool($doubleIn) || !is_bool($doubleOut)) {
             darts_invalid('X01 games need a valid starting score and explicit double rules.');
+        }
+    } elseif ($format === '121') {
+        if ($startingScore !== 121 || $doubleIn !== false || $doubleOut !== true || $context !== 'practice') {
+            darts_invalid('121 requires practice, straight-in, double-out, and a starting target of 121.');
         }
     } elseif ($startingScore !== null || $doubleIn !== null || $doubleOut !== null) {
         darts_invalid('Cricket games must not include X01 rules.');
@@ -187,10 +217,7 @@ function darts_validate_submission(array $input): array
         }
         $clientId = darts_text($player['id'] ?? null, 128);
         $displayName = darts_text($player['displayName'] ?? null, 80);
-        $username = strtolower(darts_text($player['username'] ?? null, 32));
-        if (preg_match('/\A[a-z0-9][a-z0-9_-]{0,31}\z/D', $username) !== 1) {
-            darts_invalid('Player usernames must use lowercase letters, numbers, underscores, or hyphens.');
-        }
+        $username = darts_username($player['username'] ?? null);
         if (isset($playerIds[$clientId]) || isset($usernames[$username])) {
             darts_invalid('Player ids and usernames must be unique within a game.');
         }
@@ -203,6 +230,38 @@ function darts_validate_submission(array $input): array
         ];
     }
 
+    $teams = null;
+    $teamByPlayer = [];
+    if (array_key_exists('teams', $input)) {
+        $teamsInput = $input['teams'];
+        if ($format === '121' || !is_array($teamsInput) || !array_is_list($teamsInput)
+            || count($teamsInput) < 2 || count($teamsInput) > count($players)) {
+            darts_invalid('Team games require at least two nonempty teams and do not support 121.');
+        }
+        $teams = [];
+        $teamNumbers = [];
+        foreach ($teamsInput as $team) {
+            if (!is_array($team) || !is_int($team['number'] ?? null)
+                || $team['number'] < 1 || $team['number'] > count($teamsInput)
+                || isset($teamNumbers[$team['number']])
+                || !is_array($team['playerIds'] ?? null) || !array_is_list($team['playerIds'])
+                || count($team['playerIds']) === 0) {
+                darts_invalid('Each team needs a unique number and at least one player.');
+            }
+            $teamNumbers[$team['number']] = true;
+            foreach ($team['playerIds'] as $memberId) {
+                if (!is_string($memberId) || !isset($playerIds[$memberId]) || isset($teamByPlayer[$memberId])) {
+                    darts_invalid('Every player must be assigned to exactly one team.');
+                }
+                $teamByPlayer[$memberId] = $team['number'];
+            }
+            $teams[] = ['number' => $team['number'], 'player_ids' => $team['playerIds']];
+        }
+        if (count($teamByPlayer) !== count($players)) {
+            darts_invalid('Every player must be assigned to exactly one team.');
+        }
+    }
+
     $startedAt = darts_iso_datetime($input['startedAt'] ?? null);
     $completedAt = darts_iso_datetime($input['completedAt'] ?? null);
     $now = new DateTimeImmutable('now', new DateTimeZone('UTC'));
@@ -212,16 +271,19 @@ function darts_validate_submission(array $input): array
 
     $roundsInput = $input['rounds'] ?? null;
     if (!is_array($roundsInput) || !array_is_list($roundsInput)
-        || count($roundsInput) < 1 || count($roundsInput) > 10000) {
-        darts_invalid('A completed game must contain a valid list of rounds.');
+        || (!$unfinished && $format !== '121' && count($roundsInput) < 1) || count($roundsInput) > 10000) {
+        darts_invalid('A game must contain a valid list of rounds; finished games require at least one round.');
     }
 
     $playerClientIds = array_column($players, 'client_id');
     $rounds = [];
     $winnerClientId = null;
-    if ($format === 'x01') {
+    if ($format === 'x01' || $format === '121') {
         $scores = array_fill_keys($playerClientIds, $startingScore);
         $opened = array_fill_keys($playerClientIds, !$doubleIn);
+        $ladderTargets = array_fill_keys($playerClientIds, 121);
+        $ladderFloors = array_fill_keys($playerClientIds, 121);
+        $ladderVisits = array_fill_keys($playerClientIds, 0);
     } else {
         $targets = ['20', '19', '18', '17', '16', '15', 'bull'];
         $marks = [];
@@ -239,7 +301,13 @@ function darts_validate_submission(array $input): array
             darts_invalid('Round numbers and player assignments must be chronological.');
         }
         $playerId = $roundInput['playerId'];
-        $expectedPlayerId = $playerClientIds[$roundIndex % count($players)];
+        if ($teams !== null) {
+            $team = $teams[$roundIndex % count($teams)];
+            $teamVisit = intdiv($roundIndex, count($teams));
+            $expectedPlayerId = $team['player_ids'][$teamVisit % count($team['player_ids'])];
+        } else {
+            $expectedPlayerId = $playerClientIds[$roundIndex % count($players)];
+        }
         if ($playerId !== $expectedPlayerId) {
             darts_invalid('Players must take turns in their recorded order.');
         }
@@ -250,7 +318,7 @@ function darts_validate_submission(array $input): array
         }
         $throws = [];
         foreach ($throwsInput as $throwIndex => $throwInput) {
-            $throw = darts_normalize_throw($throwInput, $format);
+            $throw = darts_normalize_throw($throwInput);
             if ($throw['dart_number'] !== $throwIndex + 1) {
                 darts_invalid('Dart numbers must be chronological within each round.');
             }
@@ -263,14 +331,16 @@ function darts_validate_submission(array $input): array
         $bust = false;
         $won = false;
 
-        if ($format === 'x01') {
+        if ($format === 'x01' || $format === '121') {
             $remaining = $scoreBefore;
             $throwsPlayed = 0;
             foreach ($throws as $throw) {
                 $throwsPlayed++;
                 $points = 0;
                 if (!$doubleIn || $opened[$playerId] || darts_is_double($throw['ring'])) {
-                    $points = $throw['raw_points'];
+                    $points = !$doubleBull && in_array($throw['ring'], ['inner_bull', 'outer_bull'], true)
+                        ? ($singleBull50 ? 50 : 25)
+                        : $throw['raw_points'];
                     if (darts_is_double($throw['ring'])) {
                         $opened[$playerId] = true;
                     }
@@ -295,8 +365,16 @@ function darts_validate_submission(array $input): array
                 darts_invalid('No darts may be recorded after a bust or checkout.');
             }
             $scores[$playerId] = $remaining;
+            if ($teams !== null) {
+                foreach ($teamByPlayer as $memberId => $teamNumber) {
+                    if ($teamNumber === $teamByPlayer[$playerId]) {
+                        $scores[$memberId] = $remaining;
+                        $opened[$memberId] = $opened[$playerId];
+                    }
+                }
+            }
             $scoreAfter = $remaining;
-            if ($won) {
+            if ($won && $format !== '121') {
                 $winnerClientId = $playerId;
             }
         } else {
@@ -310,7 +388,9 @@ function darts_validate_submission(array $input): array
                     $currentMarks = $marks[$playerId][$target];
                     $opponentsOpen = false;
                     foreach ($playerClientIds as $opponentId) {
-                        if ($opponentId !== $playerId && $marks[$opponentId][$target] < 3) {
+                        if ($opponentId !== $playerId
+                            && ($teams === null || $teamByPlayer[$opponentId] !== $teamByPlayer[$playerId])
+                            && $marks[$opponentId][$target] < 3) {
                             $opponentsOpen = true;
                             break;
                         }
@@ -323,6 +403,14 @@ function darts_validate_submission(array $input): array
                         $targetValue = $target === 'bull' ? 25 : (int) $target;
                         $creditedTurnScore += $excessMarks * $targetValue;
                         $scores[$playerId] += $excessMarks * $targetValue;
+                    }
+                    if ($teams !== null) {
+                        foreach ($teamByPlayer as $memberId => $teamNumber) {
+                            if ($teamNumber === $teamByPlayer[$playerId]) {
+                                $marks[$memberId] = $marks[$playerId];
+                                $scores[$memberId] = $scores[$playerId];
+                            }
+                        }
                     }
                 }
                 if (darts_cricket_won($playerId, $marks, $scores, $playerClientIds)) {
@@ -339,10 +427,11 @@ function darts_validate_submission(array $input): array
             }
         }
 
-        if ($won && $roundIndex !== count($roundsInput) - 1) {
+        if ($won && $format !== '121' && $roundIndex !== count($roundsInput) - 1) {
             darts_invalid('A game cannot contain rounds after its winning round.');
         }
-        if (!$won && !$bust && count($throws) !== 3) {
+        $unfinishedFinalRound = ($unfinished || $format === '121') && $roundIndex === count($roundsInput) - 1;
+        if (!$won && !$bust && count($throws) !== 3 && !$unfinishedFinalRound) {
             darts_invalid('A non-winning round must contain three darts.');
         }
 
@@ -356,13 +445,37 @@ function darts_validate_submission(array $input): array
             'credited_turn_score' => $creditedTurnScore,
             'is_bust' => $bust,
         ];
+        if ($format === '121' && ($won || $bust || count($throws) === 3)) {
+            $ladderVisits[$playerId]++;
+            if ($won) {
+                if ($ladderVisits[$playerId] === 1) {
+                    $ladderFloors[$playerId] = $ladderTargets[$playerId];
+                }
+                if ($ladderTargets[$playerId] === 170) {
+                    if ($roundIndex !== count($roundsInput) - 1 || $unfinished) {
+                        darts_invalid('A 121 session ends when 170 is checked out.');
+                    }
+                } else {
+                    $ladderTargets[$playerId]++;
+                }
+                $scores[$playerId] = $ladderTargets[$playerId];
+                $ladderVisits[$playerId] = 0;
+            } elseif ($ladderVisits[$playerId] === 3) {
+                $ladderTargets[$playerId] = max($ladderFloors[$playerId], $ladderTargets[$playerId] - 1);
+                $scores[$playerId] = $ladderTargets[$playerId];
+                $ladderVisits[$playerId] = 0;
+            }
+        }
     }
 
-    if ($winnerClientId === null) {
+    if (!$unfinished && $format !== '121' && $winnerClientId === null) {
         darts_invalid('The final round must complete a valid game checkout or Cricket win.');
     }
+    if ($unfinished && $winnerClientId !== null) {
+        darts_invalid('An unfinished game cannot have a winning dart.');
+    }
 
-    return [
+    $game = [
         'submission_id' => strtolower($submissionId),
         'game_type' => $format,
         'game_context' => $context,
@@ -376,4 +489,17 @@ function darts_validate_submission(array $input): array
         'rounds' => $rounds,
         'winner_client_id' => $winnerClientId,
     ];
+    if ($unfinished) {
+        $game['game_status'] = 'unfinished';
+    }
+    if (!$doubleBull) {
+        $game['double_bull'] = false;
+    }
+    if ($singleBull50) {
+        $game['single_bull_50'] = true;
+    }
+    if ($teams !== null) {
+        $game['teams'] = $teams;
+    }
+    return $game;
 }

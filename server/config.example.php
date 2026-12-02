@@ -7,4 +7,5 @@ return [
     'database_password' => 'REPLACE_WITH_DATABASE_PASSWORD',
     'recorder_password_hash' => 'REPLACE_WITH_PASSWORD_HASH',
     'site_origin' => 'https://madisynshurtz.com',
+    'public_dashboard_from_utc' => null, // Set after test submissions, before publishing real games.
 ];

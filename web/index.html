@@ -40,6 +40,15 @@
         <button id="add-existing-player" class="button button-secondary" type="button" disabled>Add to game</button>
       </div>
       <p id="player-message" class="status-message" role="status" aria-live="polite"></p>
+      <div id="shared-directory-controls" hidden>
+        <p id="directory-message" class="status-message" role="status" aria-live="polite"></p>
+        <button id="refresh-directory" class="button button-tertiary" type="button">Refresh shared lists</button>
+        <details id="local-players-details">
+          <summary>Share players saved on this browser</summary>
+          <p class="field-help">Choose entries individually. Existing shared usernames are not overwritten.</p>
+          <div id="local-players-list"></div>
+        </details>
+      </div>
 
       <details id="add-player-details" class="add-player-details">
         <summary>Add a new player</summary>
@@ -56,7 +65,7 @@
           </label>
           <button class="button button-secondary add-player-button" type="submit">Save player and add to game</button>
         </form>
-        <p class="field-help">Saved in this browser only; this list is not synced to other devices yet.</p>
+        <p id="player-directory-help" class="field-help">Saved in this browser only; this list is not synced to other devices yet.</p>
       </details>
 
       <div class="player-select-row">
@@ -65,6 +74,20 @@
           <option value="">Add a player to begin</option>
         </select>
         <span id="player-count" class="muted">0 players in game</span>
+      </div>
+      <div id="team-setup" class="team-setup" hidden>
+        <label for="team-mode">Play as teams?</label>
+        <select id="team-mode">
+          <option value="individual">Individual players</option>
+          <option value="teams">Teams</option>
+        </select>
+        <div id="team-assignment" hidden>
+          <label for="team-count">Number of teams</label>
+          <select id="team-count"></select>
+          <p class="field-help">Assign every player to a team. Each team must have at least one player.</p>
+          <div id="team-players" class="team-players"></div>
+          <p id="team-message" class="status-message" role="status"></p>
+        </div>
       </div>
     </section>
 
@@ -79,8 +102,10 @@
 
       <div class="format-switch" role="group" aria-label="Game format">
         <button id="x01-tab" class="format-tab is-active" type="button" aria-pressed="true">01 game</button>
+        <button id="ladder-tab" class="format-tab" type="button" aria-pressed="false">121</button>
         <button id="cricket-tab" class="format-tab" type="button" aria-pressed="false">Cricket</button>
       </div>
+      <p id="ladder-rules" class="field-help" hidden>121 practice: straight in, double out. Each player gets up to three rounds per target. A checkout raises the target; a miss lowers it, without going below the locked floor. A checkout in the first round locks that target. Finish the session anytime, or check out 170.</p>
 
       <div class="settings-grid">
         <label>
@@ -106,6 +131,11 @@
             </form>
           </details>
           <p id="location-message" class="status-message" role="status" aria-live="polite"></p>
+          <details id="local-locations-details" hidden>
+            <summary>Share locations saved on this browser</summary>
+            <p class="field-help">Choose entries individually.</p>
+            <div id="local-locations-list"></div>
+          </details>
         </div>
         <fieldset id="x01-settings" class="rules-fieldset">
           <legend>01 rules</legend>
@@ -132,88 +162,58 @@
             </select>
           </label>
         </fieldset>
+        <label>
+          Bull scoring
+          <select id="double-bull">
+            <option value="true" selected>Double bull (inner 50, outer 25)</option>
+            <option value="false">Single bull (inner and outer 50)</option>
+          </select>
+          <span id="double-bull-help" class="field-help">Double bull is required for Cricket, 121, and double-in or double-out games.</span>
+        </label>
       </div>
     </section>
 
-    <section class="panel scoreboard-panel" aria-labelledby="scoreboard-title">
+    <section id="scoreboard-panel" class="panel scoreboard-panel" aria-labelledby="scoreboard-title">
       <div class="scoreboard-heading">
         <div>
           <p class="eyebrow">GAME STATE</p>
           <h2 id="scoreboard-title">Scoreboard</h2>
           <p id="scoreboard-description" class="section-description">Add players to start a game.</p>
         </div>
-        <button id="start-game-button" class="button button-primary" type="button" disabled>Start game</button>
+        <div id="game-controls" class="scoreboard-actions">
+          <button id="start-game-button" class="button button-primary" type="button" disabled>Start game</button>
+          <button id="cancel-game-button" class="button button-tertiary" type="button" hidden>Cancel game</button>
+          <button id="finish-121-button" class="button button-primary" type="button" hidden>Finish game</button>
+        </div>
       </div>
       <div id="scoreboard-content" class="table-scroll"></div>
       <p id="location-summary" class="location-summary"></p>
     </section>
 
     <section id="entry-layout" class="entry-layout" aria-labelledby="entry-title" hidden>
-      <div class="panel entry-panel">
-        <div class="section-heading">
-          <span class="step-number">03</span>
-          <div>
-            <h2 id="entry-title">Enter each dart</h2>
-            <p id="entry-instructions">Tap a number, then choose the ring.</p>
-          </div>
-        </div>
-
-        <div class="target-area">
-          <div class="target-heading">
-            <h3 id="target-title">Numbered segment</h3>
-            <span id="target-prompt" class="muted">Choose a number</span>
-          </div>
-          <div id="target-grid" class="target-grid" role="group" aria-label="Numbered segments"></div>
-        </div>
-
-        <div id="ring-area" class="ring-area">
-          <h3>Ring</h3>
-          <div class="ring-grid" role="group" aria-label="Scoring ring">
-            <button type="button" class="ring-button" data-ring="single_inner">Inner single</button>
-            <button type="button" class="ring-button" data-ring="single_outer">Outer single</button>
-            <button type="button" class="ring-button" data-ring="double">Double</button>
-            <button type="button" class="ring-button" data-ring="triple">Triple</button>
-          </div>
-        </div>
-
-        <div class="quick-outcomes">
-          <h3>Quick entry</h3>
-          <div class="quick-grid" role="group" aria-label="Bull, miss, and bounce-out">
-            <button type="button" class="quick-button" data-ring="outer_bull">
-              <strong>Outer bull</strong><span>25 points</span>
-            </button>
-            <button type="button" class="quick-button" data-ring="inner_bull">
-              <strong>Inner bull</strong><span>50 points</span>
-            </button>
-            <button type="button" class="quick-button quick-button-muted" data-ring="miss">
-              <strong>Miss</strong><span>0 points</span>
-            </button>
-            <button type="button" class="quick-button quick-button-muted" data-ring="bounce_out">
-              <strong>Bounce-out</strong><span>0 points</span>
-            </button>
-          </div>
-        </div>
-        <p id="entry-message" class="status-message" role="status" aria-live="polite"></p>
-      </div>
-
       <aside class="panel visit-panel" aria-labelledby="visit-title">
         <div class="visit-heading">
-          <div>
-            <p class="eyebrow">CURRENT ROUND</p>
-            <h2 id="visit-title">Round <span id="round-number">1</span></h2>
-          </div>
+          <h2 id="visit-title">Round <span id="round-number">1</span> · <span id="visit-player">No player selected</span></h2>
           <span id="dart-count" class="turn-badge">Dart 1 of 3</span>
         </div>
-        <p class="visit-player">Throwing for <strong id="visit-player">No player selected</strong></p>
-        <ol id="current-throws" class="throw-list" aria-live="polite">
-          <li class="empty-state">Your recorded darts will appear here.</li>
-        </ol>
+        <div class="compact-score">
+          <span id="compact-score-label">Remaining</span>
+          <strong id="compact-score-value">501</strong>
+          <details id="game-details" class="game-details">
+            <summary>Scores &amp; options</summary>
+            <p id="game-settings-summary"></p>
+            <div id="active-scoreboard"></div>
+            <div id="active-game-controls"></div>
+          </details>
+        </div>
+        <div id="compact-cricket-marks" class="compact-cricket-marks" aria-label="Current player's Cricket marks" hidden></div>
+        <ol id="current-throws" class="throw-list" aria-label="Current round darts" aria-live="polite"></ol>
         <div class="round-metrics">
           <div>
             <span id="round-points-label">Round score</span>
             <strong id="round-points">0 pts</strong>
           </div>
-          <div>
+          <div class="round-state-detail">
             <span id="round-state-label">Remaining</span>
             <strong id="round-state-value">501</strong>
           </div>
@@ -221,10 +221,37 @@
         <p id="round-status" class="round-status" role="status" aria-live="polite">Start by recording a dart.</p>
         <div class="visit-actions">
           <button id="undo-button" class="button button-tertiary" type="button" disabled>Undo last dart</button>
-          <button id="next-round-button" class="button button-primary" type="button" disabled>Next round</button>
+          <button id="next-round-button" class="button button-primary" type="button" disabled>Confirm round</button>
         </div>
-        <p class="score-note">Scores update after every dart. A round ends after three darts, a bust, or a checkout.</p>
       </aside>
+      <div class="panel entry-panel">
+        <div class="target-heading">
+          <h2 id="entry-title">03 · Enter each dart</h2>
+          <span id="entry-instructions">One tap per dart</span>
+        </div>
+        <div id="target-groups" class="target-groups" role="group" aria-label="Number groups">
+          <button type="button" data-group="0" aria-pressed="true">20–15</button>
+          <button type="button" data-group="1" aria-pressed="false">14–10</button>
+          <button type="button" data-group="2" aria-pressed="false">9–5</button>
+          <button type="button" data-group="3" aria-pressed="false">4–1</button>
+        </div>
+        <div id="target-grid" class="throw-grid" role="group" aria-label="Board locations"></div>
+        <div class="quick-grid" role="group" aria-label="Bulls, miss, and bounce-out">
+            <button type="button" class="quick-button" data-ring="inner_bull"><strong>Inner bull</strong></button>
+            <button type="button" class="quick-button" data-ring="outer_bull"><strong>Outer bull</strong></button>
+            <button type="button" class="quick-button quick-button-muted" data-ring="miss">
+              <strong>Miss</strong>
+            </button>
+            <button type="button" class="quick-button quick-button-muted" data-ring="bounce_out">
+              <strong>Bounce</strong>
+            </button>
+        </div>
+        <p id="entry-message" class="status-message" role="status" aria-live="polite"></p>
+      </div>
+      <details id="active-game-details" class="panel active-game-details">
+        <summary>Active game rounds</summary>
+        <div id="active-game-history"></div>
+      </details>
     </section>
 
     <section id="current-game-rounds-panel" class="panel history-panel" aria-labelledby="history-title" hidden>
@@ -248,12 +275,33 @@
         </div>
         <span id="recorded-games-count" class="muted">0 games</span>
       </div>
+      <button id="new-game-button" class="button button-secondary" type="button" hidden>Set up another game</button>
       <ol id="recorded-games" class="history-list">
         <li class="empty-state">Finished games will appear here.</li>
       </ol>
       <p id="game-storage-status" class="status-message" role="status" aria-live="polite"></p>
     </section>
   </main>
+
+  <dialog id="cancel-game-dialog" class="cancel-game-dialog" aria-labelledby="cancel-game-title" aria-describedby="cancel-game-description">
+    <h2 id="cancel-game-title">Cancel this game?</h2>
+    <p id="cancel-game-description">Keep the darts recorded so far as an unfinished game, or discard this game. Kept games can be submitted from Recorded games.</p>
+    <p id="cancel-game-message" class="status-message" role="status" aria-live="polite"></p>
+    <div class="cancel-game-actions">
+      <button id="keep-unfinished-game" class="button button-primary" type="button">Keep unfinished game</button>
+      <button id="discard-game" class="button button-tertiary" type="button">Discard game</button>
+      <button id="continue-game" class="button button-secondary" type="button">Continue game</button>
+    </div>
+  </dialog>
+
+  <dialog id="undo-round-dialog" class="cancel-game-dialog" aria-labelledby="undo-round-title" aria-describedby="undo-round-description">
+    <h2 id="undo-round-title">Reopen the previous round?</h2>
+    <p id="undo-round-description">The darts entered in the current round will be discarded. The previous round's darts will be restored so you can undo and re-enter them.</p>
+    <div class="cancel-game-actions">
+      <button id="confirm-undo-round" class="button button-primary" type="button">Discard current darts and reopen</button>
+      <button id="cancel-undo-round" class="button button-secondary" type="button">Keep current darts</button>
+    </div>
+  </dialog>
 
   <footer class="site-footer">
     <span>Darts Analytics</span>

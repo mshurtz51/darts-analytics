@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Darts recorder layout preview</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      background: #111a24;
+      color: #f3f6f7;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    button { font: inherit; cursor: pointer; }
+    button:focus-visible { outline: 3px solid #eaa96c; outline-offset: 2px; }
+    button:disabled { cursor: default; opacity: .43; }
+    .app { max-width: 430px; margin: auto; padding: 8px; }
+    .preview-note { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 4px 2px 8px; color: #a4b2bd; font-size: .73rem; }
+    .link-button { border: 0; padding: 2px; background: none; color: #a8e8c6; text-decoration: underline; }
+    .panel { padding: 10px; border: 1px solid #314252; border-radius: 12px; background: #1a2633; }
+    .topline, .scoreline, .summary, .actions, .quick { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+    .topline { font-size: .85rem; }
+    .muted { color: #a4b2bd; }
+    .scoreline { margin: 2px 0; }
+    .score { font-size: 1.8rem; font-weight: 750; line-height: 1.1; }
+    .score-label { font-size: .75rem; }
+    .other-player { text-align: right; font-size: .75rem; }
+    .darts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; margin: 6px 0; }
+    .dart { min-width: 0; padding: 6px 3px; border: 1px solid #425466; border-radius: 6px; text-align: center; font-size: .75rem; }
+    .dart.empty { color: #a4b2bd; }
+    .summary { min-height: 18px; font-size: .75rem; }
+    .summary strong { color: #83d6ae; }
+    .actions { margin-top: 6px; }
+    .button { min-height: 38px; border: 1px solid #536576; border-radius: 7px; background: #263849; color: #f3f6f7; }
+    .actions .button { flex: 1; }
+    .button.primary { border-color: #83d6ae; background: #83d6ae; color: #10251c; font-weight: 700; }
+    .target-panel { margin-top: 6px; }
+    .target-heading { display: flex; justify-content: space-between; margin-bottom: 6px; font-size: .78rem; }
+    .groups { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
+    .group { min-height: 36px; border: 1px solid #425466; border-radius: 6px; background: #202f3e; color: #f3f6f7; font-size: .8rem; }
+    .group[aria-pressed="true"] { border-color: #83d6ae; background: #193c32; color: #b7f4d1; font-weight: 700; }
+    .grid { display: grid; grid-template-columns: 76px repeat(6, minmax(0, 1fr)); gap: 4px; align-items: center; margin: 6px 0; }
+    .grid-heading { text-align: center; font-size: .8rem; font-weight: 700; }
+    .ring { font-size: .7rem; }
+    .hit { min-width: 0; height: 41px; border: 1px solid #4b6071; border-radius: 6px; background: #263849; color: #e5f1ea; font-size: 1.15rem; }
+    .hit:not(:disabled):active { background: #34745a; }
+    .quick .button { flex: 1; min-width: 0; min-height: 42px; padding: 2px; font-size: .7rem; }
+    .footer { margin-top: 6px; text-align: center; font-size: .72rem; color: #a4b2bd; }
+    .recap h1 { margin: 0 0 4px; font-size: 1.25rem; }
+    .recap h2 { margin: 18px 0 6px; font-size: .95rem; }
+    .recap-list { margin: 0; padding-left: 1.4rem; }
+    .recap-list li { padding: 6px 0; border-bottom: 1px solid #314252; font-size: .82rem; }
+    .recap .actions { margin-top: 15px; }
+    .status { min-height: 1.1em; margin: 8px 0 0; color: #eaa96c; font-size: .8rem; }
+    [hidden] { display: none !important; }
+    @media (max-height: 620px) {
+      .app { padding: 4px; }
+      .preview-note { padding-bottom: 4px; }
+      .panel { padding: 7px; }
+      .darts { margin: 4px 0; }
+      .dart { padding: 4px 3px; }
+      .target-panel { margin-top: 4px; }
+      .grid { gap: 3px; margin: 4px 0; }
+      .footer { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <div class="preview-note">
+      <span>DESIGN PREVIEW · sample data only</span>
+      <button class="link-button" id="sample-recap" type="button">View sample recap</button>
+    </div>
+    <section id="entry-screen" aria-label="Sample game entry">
+      <div class="panel">
+        <div class="topline"><strong id="player-round"></strong><span class="muted">501 · Practice</span></div>
+        <div class="scoreline">
+          <div><span class="score-label muted">Remaining </span><span class="score" id="remaining"></span></div>
+          <div class="other-player muted">Other player<br><strong>Alex · 461</strong></div>
+        </div>
+        <div class="darts" id="darts" aria-label="Current round darts"></div>
+        <div class="summary"><span id="round-status" aria-live="polite"></span><strong id="round-score"></strong></div>
+        <div class="actions">
+          <button class="button" id="undo" type="button">Undo last</button>
+          <button class="button primary" id="confirm" type="button">Confirm round</button>
+        </div>
+      </div>
+      <div class="panel target-panel">
+        <div class="target-heading"><strong>03 · Enter each dart</strong><span class="muted">One tap per dart</span></div>
+        <div class="groups" id="groups" role="group" aria-label="Number groups"></div>
+        <div class="grid" id="grid" aria-label="Board locations"></div>
+        <div class="quick" id="quick">
+          <button class="button" data-ring="inner_bull" type="button">Inner<br>bull</button>
+          <button class="button" data-ring="outer_bull" type="button">Outer<br>bull</button>
+          <button class="button" data-ring="miss" type="button">Miss</button>
+          <button class="button" data-ring="bounce_out" type="button">Bounce</button>
+        </div>
+      </div>
+      <div class="footer">Demo only · no saved games or server connection</div>
+    </section>
+    <section id="recap-screen" class="panel recap" hidden>
+      <h1>Game recap</h1>
+      <div class="muted">Sample 501 game · Practice · Demo only</div>
+      <h2>Rounds</h2>
+      <ol class="recap-list" id="recap-list"></ol>
+      <div class="actions">
+        <button class="button" id="back" type="button">Back to preview</button>
+        <button class="button primary" id="submit" type="button">Submit game</button>
+      </div>
+      <p class="status" id="recap-status" role="status"></p>
+    </section>
+  </main>
+  <script>
+    (() => {
+      const groups = [
+        { label: "20–15", values: [20, 19, 18, 17, 16, 15] },
+        { label: "14–10", values: [14, 13, 12, 11, 10] },
+        { label: "9–5", values: [9, 8, 7, 6, 5] },
+        { label: "4–1", values: [4, 3, 2, 1] },
+      ];
+      const rings = [
+        { key: "single_inner", label: "Inner single", short: "Inner" },
+        { key: "single_outer", label: "Outer single", short: "Outer" },
+        { key: "double", label: "Double", short: "D" },
+        { key: "triple", label: "Triple", short: "T" },
+      ];
+      const state = {
+        group: 0,
+        remaining: 501,
+        round: 4,
+        throws: [
+          { label: "T20", points: 60, double: false },
+          { label: "Inner 20", points: 20, double: false },
+        ],
+        rounds: [],
+      };
+      const el = (id) => document.getElementById(id);
+      const entry = el("entry-screen");
+      const recap = el("recap-screen");
+
+      function result() {
+        let score = state.remaining;
+        let points = 0;
+        for (const dart of state.throws) {
+          const next = score - dart.points;
+          if (next < 0 || next === 1 || (next === 0 && !dart.double)) {
+            return { score: state.remaining, points: 0, bust: true, won: false };
+          }
+          score = next;
+          points += dart.points;
+          if (score === 0) return { score, points, bust: false, won: true };
+        }
+        return { score, points, bust: false, won: false };
+      }
+
+      function record(dart) {
+        const current = result();
+        if (state.throws.length >= 3 || current.bust || current.won) return;
+        state.throws.push(dart);
+        render();
+      }
+
+      function render() {
+        const current = result();
+        const ended = state.throws.length === 3 || current.bust || current.won;
+        el("player-round").textContent = `Round ${state.round} · Aly`;
+        el("remaining").textContent = current.score;
+        el("round-score").textContent = `${current.points} points`;
+        el("round-status").textContent = current.bust ? "Bust — score reset"
+          : current.won ? "Checkout — confirm to finish"
+            : ended ? "Round ready to confirm" : "Round so far";
+        const darts = el("darts");
+        darts.replaceChildren();
+        for (let i = 0; i < 3; i++) {
+          const item = document.createElement("span");
+          item.className = "dart";
+          if (state.throws[i]) {
+            item.textContent = `${state.throws[i].label} · ${state.throws[i].points}`;
+          } else {
+            item.classList.add("empty");
+            item.textContent = `Dart ${i + 1} · —`;
+          }
+          darts.append(item);
+        }
+        el("undo").disabled = state.throws.length === 0;
+        el("confirm").disabled = !ended;
+        el("confirm").textContent = current.won ? "Finish game" : "Confirm round";
+
+        const groupContainer = el("groups");
+        groupContainer.replaceChildren();
+        groups.forEach((group, index) => {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className = "group";
+          button.textContent = group.label;
+          button.setAttribute("aria-pressed", String(index === state.group));
+          button.addEventListener("click", () => { state.group = index; render(); });
+          groupContainer.append(button);
+        });
+
+        const grid = el("grid");
+        grid.replaceChildren();
+        const blank = document.createElement("span");
+        grid.append(blank);
+        const numbers = groups[state.group].values;
+        for (let column = 0; column < 6; column++) {
+          const heading = document.createElement("span");
+          heading.className = "grid-heading";
+          heading.textContent = numbers[column] ?? "";
+          grid.append(heading);
+        }
+        for (const ring of rings) {
+          const heading = document.createElement("span");
+          heading.className = "ring";
+          heading.textContent = ring.label;
+          grid.append(heading);
+          for (let column = 0; column < 6; column++) {
+            const number = numbers[column];
+            if (number === undefined) {
+              grid.append(document.createElement("span"));
+              continue;
+            }
+            const button = document.createElement("button");
+            button.type = "button";
+            button.className = "hit";
+            button.textContent = "○";
+            button.setAttribute("aria-label", `${ring.label} ${number}`);
+            button.disabled = ended;
+            button.addEventListener("click", () => record({
+              label: ring.short.length === 1 ? `${ring.short}${number}` : `${ring.short} ${number}`,
+              points: number * (ring.key === "double" ? 2 : ring.key === "triple" ? 3 : 1),
+              double: ring.key === "double",
+            }));
+            grid.append(button);
+          }
+        }
+        el("quick").querySelectorAll("button").forEach((button) => { button.disabled = ended; });
+      }
+
+      el("quick").addEventListener("click", (event) => {
+        const button = event.target.closest("button[data-ring]");
+        if (!button) return;
+        const choices = {
+          inner_bull: { label: "Inner bull", points: 50, double: true },
+          outer_bull: { label: "Outer bull", points: 25, double: false },
+          miss: { label: "Miss", points: 0, double: false },
+          bounce_out: { label: "Bounce", points: 0, double: false },
+        };
+        record(choices[button.dataset.ring]);
+      });
+      el("undo").addEventListener("click", () => { state.throws.pop(); render(); });
+      el("confirm").addEventListener("click", () => {
+        const current = result();
+        if (state.throws.length < 3 && !current.bust && !current.won) return;
+        state.rounds.push(`Round ${state.round} · ${state.throws.map((dart) => dart.label).join(", ")} · ${current.points} points`);
+        state.remaining = current.score;
+        state.round++;
+        state.throws = [];
+        if (current.won) showRecap(false);
+        render();
+      });
+      function showRecap(sample) {
+        const list = el("recap-list");
+        list.replaceChildren();
+        const rounds = sample ? [
+          "Round 1 · T20, T20, T20 · 180 points",
+          "Round 2 · T20, T20, T20 · 180 points",
+          "Round 3 · T20, T19, D12 · 141 points",
+        ] : state.rounds;
+        for (const round of rounds) {
+          const item = document.createElement("li");
+          item.textContent = round;
+          list.append(item);
+        }
+        el("recap-status").textContent = "";
+        entry.hidden = true;
+        recap.hidden = false;
+      }
+      el("sample-recap").addEventListener("click", () => showRecap(true));
+      el("back").addEventListener("click", () => { recap.hidden = true; entry.hidden = false; });
+      el("submit").addEventListener("click", () => {
+        el("recap-status").textContent = "Preview only — no game was submitted.";
+      });
+      render();
+    })();
+  </script>
+</body>
+</html>
